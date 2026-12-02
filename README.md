@@ -27,12 +27,12 @@ TMDB_READ_ACCESS_TOKEN=your_tmdb_bearer_token_here
 npm run dev
 ```
 
-Вбудований Vite middleware обробляє `/api/movies` локально. Фронтенд звертається тільки до same-origin `/api/movies`; серверний `api/movies.ts` читає токен зі змінної оточення та передає його функції `fetchMovies`. Вона надсилає запит до TMDB із заголовком `Authorization: Bearer ...`. Токен не має префікса `VITE_` і не потрапляє до браузерної збірки. Не комітьте `.env`: він уже доданий у `.gitignore`.
+Вбудований Vite middleware обробляє `/api/movies` локально. Фронтенд звертається тільки до same-origin `/api/movies`; серверний `api/movies.ts` викликає `fetchMovies` у серверному режимі. Тоді сервіс читає токен зі змінної оточення й надсилає запит до TMDB із заголовком `Authorization: Bearer ...`. Токен не має префікса `VITE_` і не потрапляє до браузерної збірки. Не комітьте `.env`: він уже доданий у `.gitignore`.
 
 ## Структура
 
 - `App` керує результатами, станами запиту, вибраним фільмом і пагінацією.
-- `api/movies.ts` — Vercel serverless endpoint із валідацією `query` і `page`, який читає токен на сервері.
+- `api/movies.ts` — Vercel serverless endpoint із валідацією `query` і `page`, який запускає сервіс у серверному режимі.
 - `src/services/movieService.ts` містить інтерфейс відповіді й типізовану функцію Axios: браузер звертається до same-origin API, а сервер — до TMDB з Bearer-авторизацією.
 - `SearchBar`, `MovieGrid`, `Loader`, `ErrorMessage` відповідають за інтерфейс і стани.
 - `MovieModal` використовує `createPortal` і прибирає глобальні обробники після закриття.

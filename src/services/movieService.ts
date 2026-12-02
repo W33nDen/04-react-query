@@ -12,24 +12,33 @@ export interface FetchMoviesParams {
   query: string;
   page: number;
   signal?: AbortSignal;
-  // Only the server supplies its environment token; the browser calls our API.
-  serverToken?: string;
+  // Browser calls the local API; only the server reads the secret from env.
+  server?: boolean;
 }
 
 export async function fetchMovies({
   query,
   page,
   signal,
-  serverToken,
+  server = false,
 }: FetchMoviesParams): Promise<MovieSearchResponse> {
-  const url = serverToken
+  const token = server
+    ? (globalThis as { process?: { env?: Record<string, string> } }).process
+        ?.env?.TMDB_READ_ACCESS_TOKEN
+    : undefined;
+
+  if (server && !token) {
+    throw new Error('TMDB server configuration is missing');
+  }
+
+  const url = server
     ? 'https://api.themoviedb.org/3/search/movie'
     : '/api/movies';
   const { data } = await axios.get<MovieSearchResponse>(url, {
     params: { query, page },
     signal,
-    ...(serverToken && {
-      headers: { Authorization: `Bearer ${serverToken}` },
+    ...(token && {
+      headers: { Authorization: `Bearer ${token}` },
     }),
   });
   return data;

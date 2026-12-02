@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Movie } from '../types/movie';
 
 const get = vi.hoisted(() => vi.fn());
@@ -24,6 +24,8 @@ describe('fetchMovies', () => {
     get.mockReset();
   });
 
+  afterEach(() => vi.unstubAllEnvs());
+
   test('requests the same-origin API and returns typed search results', async () => {
     get.mockResolvedValue({ data: { results: [movie] } });
     const signal = new AbortController().signal;
@@ -41,8 +43,9 @@ describe('fetchMovies', () => {
 
   test('uses the server token as a Bearer header for the TMDB request', async () => {
     get.mockResolvedValue({ data: { results: [movie] } });
+    vi.stubEnv('TMDB_READ_ACCESS_TOKEN', 'test-token');
 
-    await fetchMovies({ query: 'dune', page: 2, serverToken: 'test-token' });
+    await fetchMovies({ query: 'dune', page: 2, server: true });
 
     expect(get).toHaveBeenCalledWith(
       'https://api.themoviedb.org/3/search/movie',

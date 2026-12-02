@@ -47,7 +47,7 @@ export default async function handler(
   }
 
   try {
-    const data = await fetchMovies({ query, page, serverToken: token });
+    const data = await fetchMovies({ query, page, server: true });
     res.status(200).json(data);
   } catch (error) {
     const status =
