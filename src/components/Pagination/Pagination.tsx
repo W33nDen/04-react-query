@@ -1,4 +1,14 @@
-import ReactPaginate from 'react-paginate';
+import ReactPaginateModule from 'react-paginate';
+
+// Vite and other bundlers may expose this CommonJS package as a namespace.
+const paginateExport: unknown = ReactPaginateModule;
+const ReactPaginate = (
+  typeof paginateExport === 'object' &&
+  paginateExport !== null &&
+  'default' in paginateExport
+    ? paginateExport.default
+    : paginateExport
+) as typeof ReactPaginateModule;
 
 interface PaginationProps {
   pageCount: number;
