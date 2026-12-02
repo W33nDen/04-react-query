@@ -1,5 +1,5 @@
 {
-  "name": "03-react-movies",
+  "name": "04-react-query",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,12 +13,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-query": "latest",
     "@vitejs/plugin-react": "latest",
     "axios": "latest",
     "modern-normalize": "latest",
     "react": "latest",
     "react-dom": "latest",
     "react-hot-toast": "latest",
+    "react-paginate": "latest",
     "typescript": "latest",
     "vite": "latest"
   },
@@ -28,7 +30,7 @@
     "@testing-library/react": "latest",
     "@testing-library/user-event": "latest",
     "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
+    "@types/react-dom": "latest",
     "eslint": "latest",
     "eslint-plugin-react-hooks": "latest",
     "eslint-plugin-react-refresh": "latest",

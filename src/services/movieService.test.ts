@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Movie } from '../types/movie';
 
 const get = vi.hoisted(() => vi.fn());
-const create = vi.hoisted(() => vi.fn(() => ({ get })));
 
 vi.mock('axios', () => ({
-  default: { create },
+  default: { get },
 }));
 
 const { fetchMovies } = await import('./movieService');
@@ -25,15 +24,17 @@ describe('fetchMovies', () => {
     get.mockReset();
   });
 
-  test('configures TMDB auth and returns typed search results', async () => {
+  test('requests the same-origin API and returns typed search results', async () => {
     get.mockResolvedValue({ data: { results: [movie] } });
     const signal = new AbortController().signal;
 
-    await expect(fetchMovies({ query: 'dune', signal })).resolves.toEqual([
-      movie,
-    ]);
-    expect(get).toHaveBeenCalledWith('/search/movie', {
-      params: { query: 'dune' },
+    await expect(
+      fetchMovies({ query: 'dune', page: 1, signal }),
+    ).resolves.toEqual({
+      results: [movie],
+    });
+    expect(get).toHaveBeenCalledWith('/api/movies', {
+      params: { query: 'dune', page: 1 },
       signal,
     });
   });
@@ -41,6 +42,8 @@ describe('fetchMovies', () => {
   test('propagates cancellation errors to the caller', async () => {
     const cancellation = new Error('cancelled');
     get.mockRejectedValue(cancellation);
-    await expect(fetchMovies({ query: 'dune' })).rejects.toBe(cancellation);
+    await expect(fetchMovies({ query: 'dune', page: 1 })).rejects.toBe(
+      cancellation,
+    );
   });
 });

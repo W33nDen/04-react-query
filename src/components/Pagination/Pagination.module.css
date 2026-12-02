@@ -1,0 +1,43 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0 auto 24px;
+  padding: 0;
+}
+
+.container a {
+  display: flex;
+  min-width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  color: #0a66c2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.container a:hover {
+  background: #e8f1fb;
+}
+
+.active a {
+  color: #fff;
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
+
+.arrow a {
+  font-size: 20px;
+}
+
+.disabled a {
+  color: #9aa0a6;
+  background: #f5f5f5;
+  cursor: default;
+}
