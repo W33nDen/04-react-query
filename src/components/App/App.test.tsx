@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import App from './App';
 import type { Movie } from '../../types/movie';
-import { fetchMovies } from '../../services/movieService';
-import type { MovieSearchResponse } from '../../types/movie';
+import {
+  fetchMovies,
+  type MovieSearchResponse,
+} from '../../services/movieService';
 
 const mockedToast = vi.hoisted(() => vi.fn());
 
@@ -218,6 +220,41 @@ describe('App search lifecycle', () => {
         expect.objectContaining({ query: 'dune', page: 2 }),
       ),
     );
+  });
+
+  test('keeps the current results visible while loading another page', async () => {
+    const user = userEvent.setup();
+    let resolvePageTwo: (value: MovieSearchResponse) => void = () => undefined;
+    const pageTwo = new Promise<MovieSearchResponse>((resolve) => {
+      resolvePageTwo = resolve;
+    });
+    mockedFetchMovies
+      .mockResolvedValueOnce({
+        page: 1,
+        results: [movie],
+        total_pages: 2,
+        total_results: 2,
+      })
+      .mockReturnValueOnce(pageTwo);
+    renderApp();
+    await user.type(screen.getByPlaceholderText('Search movies...'), 'dune');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByRole('heading', { name: 'Dune' });
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+
+    expect(screen.getByRole('heading', { name: 'Dune' })).toBeInTheDocument();
+    expect(
+      screen.queryByText('Loading movies, please wait...'),
+    ).not.toBeInTheDocument();
+
+    resolvePageTwo({
+      page: 2,
+      results: [{ ...movie, id: 2, title: 'Dune: Part Two' }],
+      total_pages: 2,
+      total_results: 2,
+    });
+    await screen.findByRole('heading', { name: 'Dune: Part Two' });
   });
 
   test('resets pagination to page one for a new query', async () => {

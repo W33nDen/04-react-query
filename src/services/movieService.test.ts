@@ -39,6 +39,21 @@ describe('fetchMovies', () => {
     });
   });
 
+  test('uses the server token as a Bearer header for the TMDB request', async () => {
+    get.mockResolvedValue({ data: { results: [movie] } });
+
+    await fetchMovies({ query: 'dune', page: 2, serverToken: 'test-token' });
+
+    expect(get).toHaveBeenCalledWith(
+      'https://api.themoviedb.org/3/search/movie',
+      {
+        params: { query: 'dune', page: 2 },
+        signal: undefined,
+        headers: { Authorization: 'Bearer test-token' },
+      },
+    );
+  });
+
   test('propagates cancellation errors to the caller', async () => {
     const cancellation = new Error('cancelled');
     get.mockRejectedValue(cancellation);

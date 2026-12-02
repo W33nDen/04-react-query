@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { MovieSearchResponse } from '../src/types/movie.ts';
+import { fetchMovies } from '../src/services/movieService.ts';
 
 interface ApiRequest {
   method?: string;
@@ -47,13 +47,7 @@ export default async function handler(
   }
 
   try {
-    const { data } = await axios.get<MovieSearchResponse>(
-      'https://api.themoviedb.org/3/search/movie',
-      {
-        headers: { Authorization: `Bearer ${token}` },
-        params: { query, page },
-      },
-    );
+    const data = await fetchMovies({ query, page, serverToken: token });
     res.status(200).json(data);
   } catch (error) {
     const status =

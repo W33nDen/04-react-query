@@ -27,16 +27,16 @@ TMDB_READ_ACCESS_TOKEN=your_tmdb_bearer_token_here
 npm run dev
 ```
 
-Вбудований Vite middleware обробляє `/api/movies` локально, а `api/movies.ts` використовує токен лише на сервері. Фронтенд звертається тільки до same-origin `/api/movies`; токен не має префікса `VITE_` і не потрапляє до браузерної збірки. Не комітьте `.env`: він уже доданий у `.gitignore`.
+Вбудований Vite middleware обробляє `/api/movies` локально. Фронтенд звертається тільки до same-origin `/api/movies`; серверний `api/movies.ts` читає токен зі змінної оточення та передає його функції `fetchMovies`. Вона надсилає запит до TMDB із заголовком `Authorization: Bearer ...`. Токен не має префікса `VITE_` і не потрапляє до браузерної збірки. Не комітьте `.env`: він уже доданий у `.gitignore`.
 
 ## Структура
 
 - `App` керує результатами, станами запиту, вибраним фільмом і пагінацією.
-- `api/movies.ts` — Vercel serverless endpoint із валідацією `query` і `page` та серверним Axios-запитом до TMDB.
-- `src/services/movieService.ts` містить типізований Axios-запит до same-origin API.
+- `api/movies.ts` — Vercel serverless endpoint із валідацією `query` і `page`, який читає токен на сервері.
+- `src/services/movieService.ts` містить інтерфейс відповіді й типізовану функцію Axios: браузер звертається до same-origin API, а сервер — до TMDB з Bearer-авторизацією.
 - `SearchBar`, `MovieGrid`, `Loader`, `ErrorMessage` відповідають за інтерфейс і стани.
 - `MovieModal` використовує `createPortal` і прибирає глобальні обробники після закриття.
-- `src/types/movie.ts` містить спільні типи відповіді та фільму.
+- `src/types/movie.ts` містить спільний тип фільму.
 
 Стилізація — CSS Modules із [навчального репозиторію](https://github.com/goitacademy/react-movies-styles), глобальна нормалізація — `modern-normalize`.
 

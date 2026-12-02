@@ -29,7 +29,6 @@ export default function Pagination({
     <ReactPaginate
       containerClassName={styles.pagination}
       activeClassName={styles.active}
-      pageClassName={styles.pagination}
       previousClassName={styles.arrow}
       nextClassName={styles.arrow}
       disabledClassName={styles.disabled}

@@ -20,6 +20,8 @@ export default function App() {
     queryKey: ['movies', search, page],
     queryFn: ({ signal }) => fetchMovies({ query: search, page, signal }),
     enabled: Boolean(search),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === search ? previousData : undefined,
   });
 
   const handleSearch = useCallback((query: string): void => {
