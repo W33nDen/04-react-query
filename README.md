@@ -1,6 +1,6 @@
 # Пошук фільмів
 
-Домашнє завдання №4 GoIT: пошук фільмів у TMDB на React 19, TypeScript та Vite з серверним API-проксі.
+Домашнє завдання №4 GoIT: пошук фільмів у TMDB на React 19, TypeScript та Vite. Основний клієнтський запит виконується безпосередньо до TMDB; `/api/movies` збережено як сумісний серверний endpoint.
 
 ## Можливості
 
@@ -15,9 +15,10 @@ npm ci
 cp .env.example .env
 ```
 
-У `.env` замініть приклад власним **TMDB API Read Access Token**:
+У `.env` замініть приклади власним **TMDB API Read Access Token**:
 
 ```dotenv
+VITE_TMDB_READ_ACCESS_TOKEN=your_tmdb_bearer_token_here
 TMDB_READ_ACCESS_TOKEN=your_tmdb_bearer_token_here
 ```
 
@@ -27,13 +28,15 @@ TMDB_READ_ACCESS_TOKEN=your_tmdb_bearer_token_here
 npm run dev
 ```
 
-Вбудований Vite middleware обробляє `/api/movies` локально. Фронтенд звертається тільки до same-origin `/api/movies`; серверний `api/movies.ts` викликає `fetchMovies` у серверному режимі. Тоді сервіс читає токен зі змінної оточення й надсилає запит до TMDB із заголовком `Authorization: Bearer ...`. Токен не має префікса `VITE_` і не потрапляє до браузерної збірки. Не комітьте `.env`: він уже доданий у `.gitignore`.
+Для цього навчального проєкту браузерний запит до TMDB використовує `VITE_TMDB_READ_ACCESS_TOKEN`. Змінні з префіксом `VITE_` вбудовуються у Vite browser bundle, тому цей Read Access Token є публічним і не повинен розглядатися як секрет. Не використовуйте такий підхід для приватних production-ключів.
+
+Вбудований Vite middleware і Vercel serverless-функція `/api/movies` залишаються сумісним endpoint. Він викликає `fetchMovies` у серверному режимі та використовує `TMDB_READ_ACCESS_TOKEN` без префікса `VITE_`, якщо потрібен серверний проксі-режим. Не комітьте `.env`: він уже доданий у `.gitignore`.
 
 ## Структура
 
 - `App` керує результатами, станами запиту, вибраним фільмом і пагінацією.
-- `api/movies.ts` — Vercel serverless endpoint із валідацією `query` і `page`, який запускає сервіс у серверному режимі.
-- `src/services/movieService.ts` містить інтерфейс відповіді й типізовану функцію Axios: браузер звертається до same-origin API, а сервер — до TMDB з Bearer-авторизацією.
+- `api/movies.ts` — сумісний Vercel serverless endpoint із валідацією `query` і `page`, який запускає сервіс у серверному режимі.
+- `src/services/movieService.ts` містить інтерфейс відповіді й типізовану функцію Axios: браузер звертається безпосередньо до TMDB з публічним `VITE_` Bearer-токеном, а серверний режим використовує `TMDB_READ_ACCESS_TOKEN`.
 - `SearchBar`, `MovieGrid`, `Loader`, `ErrorMessage` відповідають за інтерфейс і стани.
 - `MovieModal` використовує `createPortal` і прибирає глобальні обробники після закриття.
 - `src/types/movie.ts` містить спільний тип фільму.
@@ -53,6 +56,6 @@ Vitest і Testing Library перевіряють форму, життєвий ц
 
 ## Налаштування Vercel
 
-Для Vercel додайте `TMDB_READ_ACCESS_TOKEN` у **Settings → Environment Variables** для потрібних середовищ і використовуйте команду збірки `npm run build`. Не додавайте токен як `VITE_*`: змінні з таким префіксом вбудовуються у клієнтську збірку.
+Для Vercel у клієнтському навчальному режимі додайте `VITE_TMDB_READ_ACCESS_TOKEN`; пам’ятайте, що він буде вбудований у клієнтську збірку й публічно доступний. Для сумісного serverless endpoint додайте також `TMDB_READ_ACCESS_TOKEN` у **Settings → Environment Variables** для потрібних середовищ і використовуйте команду збірки `npm run build`.
 
 Для локального продакшен-збірки використовуйте `npm run preview` після `npm run build`; serverless endpoint у цьому режимі потребує Vercel runtime, тоді як звичайний `npm run dev` має вбудований middleware.

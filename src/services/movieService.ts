@@ -12,7 +12,6 @@ export interface FetchMoviesParams {
   query: string;
   page: number;
   signal?: AbortSignal;
-  // Browser calls the local API; only the server reads the secret from env.
   server?: boolean;
 }
 
@@ -25,21 +24,23 @@ export async function fetchMovies({
   const token = server
     ? (globalThis as { process?: { env?: Record<string, string> } }).process
         ?.env?.TMDB_READ_ACCESS_TOKEN
-    : undefined;
+    : import.meta.env.VITE_TMDB_READ_ACCESS_TOKEN;
 
-  if (server && !token) {
-    throw new Error('TMDB server configuration is missing');
+  if (!token) {
+    throw new Error(
+      server
+        ? 'TMDB server configuration is missing'
+        : 'TMDB browser configuration is missing',
+    );
   }
 
-  const url = server
-    ? 'https://api.themoviedb.org/3/search/movie'
-    : '/api/movies';
-  const { data } = await axios.get<MovieSearchResponse>(url, {
-    params: { query, page },
-    signal,
-    ...(token && {
+  const { data } = await axios.get<MovieSearchResponse>(
+    'https://api.themoviedb.org/3/search/movie',
+    {
+      params: { query, page },
+      signal,
       headers: { Authorization: `Bearer ${token}` },
-    }),
-  });
+    },
+  );
   return data;
 }
