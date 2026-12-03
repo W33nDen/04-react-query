@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import ReactPaginate from 'react-paginate';
+import ReactPaginateModule from 'react-paginate';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { fetchMovies } from '../../services/movieService';
@@ -10,6 +10,16 @@ import MovieGrid from '../MovieGrid/MovieGrid';
 import MovieModal from '../MovieModal/MovieModal';
 import SearchBar from '../SearchBar/SearchBar';
 import styles from './App.module.css';
+
+// Vite may expose this CommonJS package as a namespace with a default export.
+const paginateExport: unknown = ReactPaginateModule;
+const ReactPaginate = (
+  typeof paginateExport === 'object' &&
+  paginateExport !== null &&
+  'default' in paginateExport
+    ? paginateExport.default
+    : paginateExport
+) as typeof ReactPaginateModule;
 
 export default function App() {
   const [search, setSearch] = useState('');
